@@ -15,7 +15,19 @@ export async function handlerChirpsValidate(req: Request, res: Response) {
     return;
   }
 
+  const profaneWords = ["kerfuffle","sharbert","fornax"];
+  const words = params.body.split(" ");
+  let finalWords: string[] = [];
+
+  for (let word of words) {
+    if (profaneWords.includes(word.toLowerCase()))
+    {
+      word = "****";
+    }
+    finalWords.push(word);
+  }
+
   respondWithJSON(res, 200, {
-    valid: true,
+    cleanedBody: finalWords.join(" "),
   });
 }
