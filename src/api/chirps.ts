@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import { respondWithJSON } from "./json.js";
+import { BadRequestError } from "./errors.js";
 
 export async function handlerChirpsValidate(req: Request, res: Response) {
   type parameters = {
@@ -11,22 +12,25 @@ export async function handlerChirpsValidate(req: Request, res: Response) {
 
   const maxChirpLength = 140;
   if (params.body.length > maxChirpLength) {
-    throw new Error("Chirp is too long");
+    throw new BadRequestError(
+      `Chirp is too long. Max length is ${maxChirpLength}`,
+    );
   }
 
-  const profaneWords = ["kerfuffle","sharbert","fornax"];
   const words = params.body.split(" ");
-  let finalWords: string[] = [];
 
-  for (let word of words) {
-    if (profaneWords.includes(word.toLowerCase()))
-    {
-      word = "****";
+  const badWords = ["kerfuffle", "sharbert", "fornax"];
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    const loweredWord = word.toLowerCase();
+    if (badWords.includes(loweredWord)) {
+      words[i] = "****";
     }
-    finalWords.push(word);
   }
+
+  const cleaned = words.join(" ");
 
   respondWithJSON(res, 200, {
-    cleanedBody: finalWords.join(" "),
+    cleanedBody: cleaned,
   });
 }
