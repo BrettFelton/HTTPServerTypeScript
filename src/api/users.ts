@@ -36,13 +36,14 @@ export async function handlerUsersCreate(req: Request, res: Response) {
     email: user.email,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
+    isChirpyRed: user.isChirpyRed,
   } satisfies UserResponse);
 }
 
 export async function handlerUsersUpdate(req: Request, res: Response) {
-    type parameters = {
-    email: string;
+  type parameters = {
     password: string;
+    email: string;
   };
 
   const token = getBearerToken(req);
@@ -57,14 +58,12 @@ export async function handlerUsersUpdate(req: Request, res: Response) {
   const hashedPassword = await hashPassword(params.password);
 
   const user = await updateUser(subject, params.email, hashedPassword);
-  if(!user){
-    throw new BadRequestError("error");
-  }
 
   respondWithJSON(res, 200, {
     id: user.id,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
     email: user.email,
+    isChirpyRed: user.isChirpyRed,
   } satisfies UserResponse);
 }
